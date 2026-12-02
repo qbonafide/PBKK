@@ -1,0 +1,169 @@
+/*
+ * TIKETIN design system
+ * Tailwind CSS v4 + komponen bergaya shadcn/ui (referensi: 21st.dev community components),
+ * di-porting ke HTML biasa supaya bisa dipakai langsung di view CodeIgniter 4.
+ *
+ * Build:  npm run build:css   (atau npm run watch:css saat mengembangkan)
+ */
+@import "tailwindcss";
+
+@source "../../app/Views";
+@source "../../app/Helpers";
+@source "../../public/assets/js";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Palet hangat: Terracotta (aksi utama) · Espresso/stone-900 (elemen gelap) · Sand (aksen) · Stone (netral)
+     Primary terracotta #BC4529 — kontras 5.2:1 di atas putih (lolos WCAG AA) */
+  --color-brand-50: #fdf4f1;
+  --color-brand-100: #fbe6df;
+  --color-brand-200: #f6cbbd;
+  --color-brand-300: #eea691;
+  --color-brand-400: #e47a5f;
+  --color-brand-500: #d65a3c;
+  --color-brand-600: #bc4529;
+  --color-brand-700: #9c3722;
+  --color-brand-800: #7f2f20;
+  --color-brand-900: #682a1f;
+  --color-brand-950: #38130c;
+
+  /* Aksen: Sand / emas muda */
+  --color-sand-50: #faf6ef;
+  --color-sand-100: #f3ead9;
+  --color-sand-200: #e6d3b3;
+  --color-sand-300: #d6b98a;
+  --color-sand-400: #c79f66;
+  --color-sand-500: #b8864a;
+  --color-sand-600: #9d6e3b;
+  --color-sand-700: #7f5732;
+  --color-sand-800: #5f4128;
+
+  --radius-xl: 0.875rem;
+  --shadow-soft: 0 1px 2px rgb(28 25 23 / 0.04), 0 4px 16px -4px rgb(28 25 23 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(28 25 23 / 0.04), 0 16px 32px -12px rgb(28 25 23 / 0.18);
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-white text-stone-900 antialiased; font-feature-settings: "ss01", "cv11"; }
+  [x-cloak] { display: none !important; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  ::selection { @apply bg-brand-200 text-brand-950; }
+}
+
+@layer components {
+  /* ---------- Button ---------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 h-10 text-sm font-semibold
+           transition-all duration-150 select-none cursor-pointer
+           disabled:pointer-events-none disabled:opacity-50 active:scale-[.98];
+  }
+  .btn svg { @apply size-4 shrink-0; }
+  .btn-sm { @apply h-8 px-3 text-xs rounded-md; }
+  .btn-lg { @apply h-12 px-6 text-base rounded-xl; }
+  .btn-icon { @apply size-10 p-0; }
+  .btn-sm.btn-icon { @apply size-8; }
+  .btn-primary { @apply bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700; }
+  .btn-dark { @apply bg-stone-900 text-white hover:bg-stone-800; }
+  .btn-outline { @apply border border-stone-200 bg-white text-stone-800 shadow-xs hover:bg-stone-50 hover:border-stone-300; }
+  .btn-ghost { @apply text-stone-700 hover:bg-stone-100; }
+  .btn-soft { @apply bg-brand-50 text-brand-700 hover:bg-brand-100; }
+  .btn-danger { @apply bg-rose-600 text-white hover:bg-rose-700; }
+
+  /* ---------- Form ---------- */
+  .label { @apply mb-1.5 block text-sm font-medium text-stone-800; }
+  .hint { @apply mt-1.5 text-xs text-stone-500; }
+  .input {
+    @apply block w-full h-10 rounded-lg border border-stone-200 bg-white px-3 text-sm text-stone-900 shadow-xs
+           placeholder:text-stone-400 transition
+           focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15
+           disabled:bg-stone-50 disabled:text-stone-500;
+  }
+  textarea.input { @apply h-auto py-2.5; }
+  select.input { @apply appearance-none pr-9 bg-no-repeat bg-[right_0.75rem_center] bg-[length:1rem];
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2378716c' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  .input-icon { @apply relative; }
+  .input-icon > svg { @apply pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400; }
+  .input-icon > .input { @apply pl-9; }
+  .checkbox { @apply size-4 rounded border-stone-300 accent-brand-600; }
+
+  /* ---------- Card ---------- */
+  .card { @apply rounded-xl border border-stone-200/80 bg-white shadow-soft; }
+  .card-header { @apply flex items-center justify-between gap-4 border-b border-stone-100 px-5 py-4; }
+  .card-title { @apply text-base font-semibold text-stone-900; }
+  .card-body { @apply p-5; }
+
+  /* ---------- Badge ---------- */
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap; }
+  .badge svg { @apply size-3; }
+  .badge-dot::before { content: ""; @apply size-1.5 rounded-full bg-current; }
+  .badge-gray { @apply bg-stone-50 text-stone-700 ring-stone-200; }
+  .badge-brand { @apply bg-brand-50 text-brand-700 ring-brand-200; }
+  .badge-green { @apply bg-emerald-50 text-emerald-700 ring-emerald-200; }
+  .badge-amber { @apply bg-amber-50 text-amber-700 ring-amber-200; }
+  .badge-red { @apply bg-rose-50 text-rose-700 ring-rose-200; }
+  .badge-blue { @apply bg-sky-50 text-sky-700 ring-sky-200; }
+  .badge-sand { @apply bg-sand-50 text-sand-700 ring-sand-200; }
+  .badge-teal { @apply bg-teal-50 text-teal-700 ring-teal-200; }
+  .badge-dark { @apply bg-stone-900 text-white ring-stone-900; }
+
+  /* ---------- Table ---------- */
+  .table { @apply w-full text-left text-sm; }
+  .table thead th { @apply bg-stone-50/80 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-stone-500 whitespace-nowrap; }
+  .table tbody td { @apply border-t border-stone-100 px-4 py-3.5 align-middle text-stone-700; }
+  .table tbody tr { @apply transition-colors hover:bg-stone-50/70; }
+
+  /* ---------- Misc ---------- */
+  .nav-link { @apply rounded-lg px-3 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-100 hover:text-stone-900; }
+  .nav-link.active { @apply text-stone-900 bg-stone-100; }
+  .side-link { @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-100 hover:text-stone-900; }
+  .side-link svg { @apply size-[18px] text-stone-400 transition; }
+  .side-link:hover svg { @apply text-stone-600; }
+  .side-link.active { @apply bg-brand-50 text-brand-700; }
+  .side-link.active svg { @apply text-brand-600; }
+  .chip { @apply inline-flex h-9 items-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-sm font-medium text-stone-700 transition hover:border-stone-300 hover:bg-stone-50; }
+  .chip.active { @apply border-stone-900 bg-stone-900 text-white; }
+  .chip svg { @apply size-4; }
+  .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-sand-600; }
+  .divider-dashed { background-image: linear-gradient(to right, var(--color-stone-300) 50%, transparent 0); background-size: 10px 1px; background-repeat: repeat-x; height: 1px; }
+
+  /* Ticket notch (potongan setengah lingkaran di sisi kartu tiket) */
+  .ticket-notch { @apply relative; }
+  .ticket-notch::before, .ticket-notch::after { content: ""; @apply absolute top-1/2 size-6 -translate-y-1/2 rounded-full bg-white border border-stone-200; }
+  .ticket-notch::before { @apply -left-3; }
+  .ticket-notch::after { @apply -right-3; }
+
+  /* Spotlight card (adaptasi "Spotlight Card" dari 21st.dev) */
+  .spotlight { @apply relative overflow-hidden; }
+  .spotlight::after {
+    content: ""; @apply pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300;
+    background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgb(188 69 41 / 0.07), transparent 40%);
+  }
+  .spotlight:hover::after { @apply opacity-100; }
+
+  /* Hero grid background */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(28 25 23 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(28 25 23 / 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 60%, transparent 100%);
+  }
+
+  /* Marquee (adaptasi komponen "Marquee") */
+  .marquee { mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); }
+  .marquee-track { animation: marquee 40s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+
+  /* QR scanner laser */
+  .scan-line { animation: scan 2.2s ease-in-out infinite; }
+}
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes scan { 0%, 100% { top: 8%; } 50% { top: 88%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track, .scan-line { animation: none; }
+}

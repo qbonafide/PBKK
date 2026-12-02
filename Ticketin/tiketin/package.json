@@ -1,0 +1,19 @@
+{
+  "name": "tiketin-frontend",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./resources/css/app.css -o ./public/assets/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./resources/css/app.css -o ./public/assets/css/app.css --watch",
+    "vendor": "node ./resources/copy-vendor.js",
+    "build": "npm run vendor && npm run build:css"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "alpinejs": "^3.17.6",
+    "chart.js": "^4.6.2",
+    "jsqr": "^1.4.0",
+    "lucide": "^0.577.0",
+    "qrcode-generator": "^1.5.2",
+    "tailwindcss": "^4.3.5"
+  }
+}

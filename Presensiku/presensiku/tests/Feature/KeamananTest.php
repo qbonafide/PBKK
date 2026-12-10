@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 /** Pengamanan tambahan untuk hosting: header, rate limit per IP, sesi, CSV injection. */
@@ -58,5 +59,14 @@ class KeamananTest extends TestCase
         $csv = $this->actingAs($this->buatAdmin())->get(route('admin.laporan.csv', ['bulan' => '2026-12']))->streamedContent();
 
         $this->assertStringContainsString("'=HYPERLINK", $csv);
+    }
+
+    public function test_login_gagal_dicatat_untuk_fail2ban(): void
+    {
+        $log = \Mockery::mock();
+        $log->shouldReceive('warning')->once()->with('LOGIN_GAGAL ip=127.0.0.1');
+        Log::shouldReceive('channel')->with('keamanan')->andReturn($log);
+
+        $this->post(route('login.store'), ['email' => 'siapa@presensiku.test', 'password' => 'salah']);
     }
 }

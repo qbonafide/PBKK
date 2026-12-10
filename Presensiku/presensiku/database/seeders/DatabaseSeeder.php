@@ -40,21 +40,30 @@ class DatabaseSeeder extends Seeder
         ['Hendra Wijaya', 'hendra@presensiku.test'],
     ];
 
+    /** Password akun demo. Di server diisi lewat `presensiku:data-demo`, bukan "password". */
+    public string $passwordDemo = 'password';
+
+    /** Admin yang sudah ada (server). Kalau null, seeder membuat admin demo sendiri. */
+    public ?User $adminAda = null;
+
+    /** Hanya `presensiku:data-demo` yang boleh menyalakan ini. */
+    public bool $izinkanProduksi = false;
+
     public function run(KalenderKerja $kalender, PresensiService $presensiService): void
     {
-        // Data demo memakai password "password". Jangan pernah masuk ke server produksi.
-        if (app()->isProduction()) {
-            $this->command?->error('Seeder demo tidak boleh dijalankan di produksi. Pakai `php artisan presensiku:buat-admin`.');
+        // Seeder biasa memakai password "password", jadi tidak boleh jalan di produksi.
+        if (app()->isProduction() && ! $this->izinkanProduksi) {
+            $this->command?->error('Seeder demo tidak boleh dijalankan di produksi. Pakai `php artisan presensiku:data-demo`.');
 
             return;
         }
 
         mt_srand(20261210);
         $hariIni = today();
-        $password = Hash::make('password');
+        $password = Hash::make($this->passwordDemo);
 
         // ── Admin ──
-        $admin = User::create([
+        $admin = $this->adminAda ?? User::create([
             'name' => 'Admin HRD',
             'email' => 'admin@presensiku.test',
             'password' => $password,

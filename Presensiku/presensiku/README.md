@@ -182,12 +182,29 @@ Akun demo untuk uji coba
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@presensiku.test` | `password` |
-| Karyawan | `karyawan@presensiku.test` | `password` |
+| Admin | `admin@presensiku.test` | `Adminpresensiku123.` |
+| Karyawan | `karyawan@presensiku.test` | `Karyawanpresensiku123.` |
+<br>
 
-Selain dua akun di atas, seeder juga membuat:
+Semua karyawan memakai password `Karyawanpresensiku123.`
 
-- 11 karyawan lain dengan email `nama@presensiku.test` dan password `password`
+| NIP | Nama | Email | Departemen | Jabatan | Shift |
+|---|---|---|---|---|---|
+| 20240001 | Rani Pratiwi | `karyawan@presensiku.test` | Administrasi | Staf | Reguler |
+| 20240002 | Dimas Ardiansyah | `dimas@presensiku.test` | Gudang | Supervisor | Reguler |
+| 20240003 | Sari Wulandari | `sari@presensiku.test` | Keuangan | Kepala bagian | Reguler |
+| 20240004 | Bagus Santoso | `bagus@presensiku.test` | Administrasi | Manajer | Reguler |
+| 20240005 | Putri Maharani | `putri@presensiku.test` | Gudang | Staf | Siang |
+| 20240006 | Andi Saputra | `andi@presensiku.test` | Keuangan | Supervisor | Reguler |
+| 20240007 | Fitri Handayani | `fitri@presensiku.test` | Administrasi | Kepala bagian | Reguler |
+| 20240008 | Rizky Ramadhan | `rizky@presensiku.test` | Gudang | Manajer | Reguler |
+| 20240009 | Dewi Lestari | `dewi@presensiku.test` | Keuangan | Staf | Reguler |
+| 20240010 | Yoga Prasetyo | `yoga@presensiku.test` | Administrasi | Supervisor | Reguler |
+| 20240011 | Nadia Kusuma | `nadia@presensiku.test` | Gudang | Kepala bagian | Siang |
+| 20240012 | Hendra Wijaya | `hendra@presensiku.test` | Keuangan | Manajer | Reguler |
+
+Selain akun-akun di atas, seeder juga membuat:
+
 - 3 departemen dan 4 jabatan
 - shift Reguler (08.00–17.00) dan Siang (12.00–21.00)
 - beberapa hari libur akhir tahun

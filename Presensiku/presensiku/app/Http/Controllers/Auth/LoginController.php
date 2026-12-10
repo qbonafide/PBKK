@@ -7,6 +7,7 @@ use App\Http\Requests\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -41,6 +42,8 @@ class LoginController extends Controller
         if (! Auth::attempt($request->only('email', 'password'), $request->boolean('ingat'))) {
             RateLimiter::hit($kunci, 60);
             RateLimiter::hit($kunciIp, 60);
+            // Format tetap "LOGIN_GAGAL ip=..." dibaca filter Fail2ban (deploy/fail2ban/).
+            Log::channel('keamanan')->warning('LOGIN_GAGAL ip='.$request->ip());
 
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }

@@ -65,6 +65,14 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Login gagal dicatat terpisah supaya bisa dibaca Fail2ban di server.
+        'keamanan' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/keamanan.log'),
+            'level' => 'info',
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

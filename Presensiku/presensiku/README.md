@@ -13,6 +13,11 @@ NRP: 5025241060
 
 Final Project PBKK: Membuat aplikasi Presensiku: Sistem Presensi Karyawan Berbasis Web
 
+Link aplikasi:
+[https://presensiku.eastasia.cloudapp.azure.com/](https://presensiku.eastasia.cloudapp.azure.com/)
+
+[Testing aplikasi (lihat akun demo)](#akun-demo)
+
 <br>
 
 ## Ringkasan Aplikasi
@@ -202,14 +207,6 @@ Semua karyawan memakai password `Karyawanpresensiku123.`
 | 20240010 | Yoga Prasetyo | `yoga@presensiku.test` | Administrasi | Supervisor | Reguler |
 | 20240011 | Nadia Kusuma | `nadia@presensiku.test` | Gudang | Kepala bagian | Siang |
 | 20240012 | Hendra Wijaya | `hendra@presensiku.test` | Keuangan | Manajer | Reguler |
-
-Selain akun-akun di atas, seeder juga membuat:
-
-- 3 departemen dan 4 jabatan
-- shift Reguler (08.00–17.00) dan Siang (12.00–21.00)
-- beberapa hari libur akhir tahun
-- contoh pengajuan izin untuk setiap status
-- data presensi 30 hari kerja terakhir, dihitung mundur dari tanggal hari ini
 
 <br>
 

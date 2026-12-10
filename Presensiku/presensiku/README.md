@@ -499,3 +499,19 @@ Log presensi di dashboard mengambil data baru setiap 30 detik lewat `fetch` ke r
 Timeline jam kerja dibuat sebagai komponen Blade `<x-pita-hari>` (`app/View/Components/PitaHari.php`). Komponen ini menghitung posisi rentang shift, jam kerja, dan jam sekarang dalam bentuk persen, dengan rentang pukul 06.00 sampai 22.00.
 
 <br>
+<br>
+
+## Kontribusi AI
+
+Dalam proyek ini, saya memakai Claude untuk membantu mengembangkan aplikasi. Bagian yang dibantu oleh Claude meliputi:
+
+- desain tampilan aplikasi
+- pengembangan kode
+- testing dan pengecekan keamanan
+
+Bagian yang saya kerjakan sendiri secara manual meliputi:
+
+- menentukan fitur aplikasi
+- membuat skema database dan alur aplikasi
+- testing manual
+- revisi manual

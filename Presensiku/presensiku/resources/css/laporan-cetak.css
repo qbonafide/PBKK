@@ -1,0 +1,18 @@
+/*
+ * Gaya PDF & versi cetak rekap (dompdf tidak mendukung var()).
+ * Nilai warna disalin dari tokens.css: ink #1E3345, muted #5E7385, line #DFE3D6, paper #F7F8F0, deep #355872.
+ */
+@page { margin: 18mm 14mm; }
+body { font-family: "Plus Jakarta Sans", "DejaVu Sans", sans-serif; color: #1E3345; font-size: 9.5pt; margin: 0; }
+.kepala { border-bottom: 2px solid #355872; padding-bottom: 8px; margin-bottom: 12px; }
+.kepala h1 { font-size: 15pt; margin: 0 0 2px; color: #355872; }
+.kepala p { margin: 0; color: #5E7385; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: bold; color: #5E7385; border-bottom: 1px solid #DFE3D6; padding: 6px 5px; font-size: 8.5pt; }
+td { border-bottom: 1px solid #DFE3D6; padding: 6px 5px; }
+td.angka, th.angka { text-align: right; }
+tfoot td { font-weight: bold; background: #F7F8F0; border-top: 1px solid #1E3345; }
+.kecil { color: #5E7385; font-size: 8pt; }
+.kaki { margin-top: 14px; color: #5E7385; font-size: 8pt; }
+.tombol-cetak { margin: 16px 0; }
+@media print { .tombol-cetak { display: none; } }

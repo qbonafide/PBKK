@@ -1,0 +1,65 @@
+/*
+ * Token desain Presensiku (DESIGN.md §11). Satu-satunya tempat nilai hex.
+ * Dimuat oleh layout karyawan dan admin.
+ */
+:root {
+  --pk-deep: #355872;
+  --pk-deep-hover: #2C4A60;
+  --pk-deep-active: #243D4F;
+  --pk-steel: #7AAACE;
+  --pk-sky: #9CD5FF;
+  --pk-paper: #F7F8F0;
+  --pk-ink: #1E3345;
+  --pk-muted: #5E7385;
+  --pk-surface: #FFFFFF;
+  --pk-line: #DFE3D6;
+  --pk-track: #ECEEE4;
+
+  --pk-ok: #2A6F50;     --pk-ok-tint: #E6F1EB;
+  --pk-warn: #9A5B14;   --pk-warn-tint: #F6EBDA;
+  --pk-bad: #A8383D;    --pk-bad-tint: #F6E3E3;
+  --pk-leave: #355872;  --pk-leave-tint: #E3F2FC;
+
+  --pk-font: "Plus Jakarta Sans", system-ui, sans-serif;
+  --fs-clock: clamp(4rem, 17vw, 7.5rem);
+  --fs-slot: 2rem;
+  --fs-h1: 1.563rem;
+  --fs-h2: 1.25rem;
+  --fs-body: 1rem;
+  --fs-small: .875rem;
+  --fs-micro: .75rem;
+
+  --r-panel: 16px;
+  --r-control: 10px;
+  --r-ribbon: 3px;
+
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  --pk-shadow-pop: 0 8px 24px rgb(30 51 69 / 0.12);
+  --pk-ease-print: cubic-bezier(.2, .8, .2, 1);
+
+  /* override Bootstrap 5.3 */
+  --bs-body-font-family: var(--pk-font);
+  --bs-body-color: var(--pk-ink);
+  --bs-body-color-rgb: 30, 51, 69;
+  --bs-body-bg: var(--pk-paper);
+  --bs-primary: var(--pk-deep);
+  --bs-primary-rgb: 53, 88, 114;
+  --bs-secondary-color: var(--pk-muted);
+  --bs-link-color: var(--pk-deep);
+  --bs-link-color-rgb: 53, 88, 114;
+  --bs-link-hover-color: var(--pk-deep-hover);
+  --bs-link-hover-color-rgb: 44, 74, 96;
+  --bs-border-color: var(--pk-line);
+  --bs-border-radius: var(--r-control);
+  --bs-focus-ring-color: rgb(122 170 206 / .4);
+  --bs-emphasis-color: var(--pk-ink);
+  --bs-tertiary-bg: var(--pk-paper);
+  --bs-danger: var(--pk-bad);
+  --bs-danger-rgb: 168, 56, 61;
+  --bs-form-invalid-color: var(--pk-bad);
+  --bs-form-invalid-border-color: var(--pk-bad);
+  --bs-form-valid-color: var(--pk-ok);
+  --bs-form-valid-border-color: var(--pk-ok);
+}

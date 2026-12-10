@@ -1,0 +1,160 @@
+/*
+ * Reskin SB Admin sesuai DESIGN.md §7. Dimuat setelah admin.scss (Bootstrap + SB Admin).
+ */
+@import "bootstrap-icons/font/bootstrap-icons.min.css";
+@import "./tokens.css";
+@import "./komponen.css";
+
+body.sb-nav-fixed { background: var(--pk-paper); }
+/* Layout mobile SB Admin menggeser konten -225 px; potong overflow horizontalnya. Tabel punya scroller sendiri. */
+#layoutSidenav #layoutSidenav_content { overflow-x: clip; }
+
+/* ── Topnav: paper + garis bawah, teks deep ── */
+.sb-topnav.pk-topnav {
+  background: var(--pk-paper) !important;
+  border-bottom: 1px solid var(--pk-line);
+  height: 60px;
+}
+.pk-menu-toggle {
+  width: 44px; height: 44px; margin-left: var(--sp-3); padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--pk-deep); border-radius: var(--r-control);
+}
+.pk-menu-toggle:hover, .pk-menu-toggle:focus-visible { color: var(--pk-deep); background: var(--pk-surface); }
+.pk-topnav .navbar-brand {
+  width: auto; margin: 0 auto 0 var(--sp-2); padding: 0;
+  color: var(--pk-deep); font-weight: 800; font-size: 1.125rem; letter-spacing: -0.01em;
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+}
+.pk-topnav .navbar-brand:hover { color: var(--pk-deep); }
+.pk-brand__tanda { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--pk-deep); position: relative; display: inline-block; }
+.pk-brand__tanda::after { content: ""; position: absolute; left: 3px; right: 3px; top: 7px; height: 4px; background: var(--pk-sky); border-radius: 2px; }
+.pk-topnav #sidebarToggle { color: var(--pk-deep); min-height: 40px; min-width: 40px; }
+.pk-topnav .nav-link { color: var(--pk-deep); font-weight: 600; font-size: var(--fs-small); }
+.pk-topnav .pk-avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--pk-sky); color: var(--pk-deep);
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--fs-micro);
+}
+
+/* ── Sidenav: deep, teks putih 80%, item aktif garis kiri sky ── */
+.sb-sidenav-dark { background: var(--pk-deep); color: rgb(255 255 255 / .8); }
+.sb-sidenav.sb-sidenav-dark .sb-sidenav-menu .nav .sb-sidenav-menu-heading {
+  text-transform: none; letter-spacing: 0;
+  font-size: var(--fs-micro); font-weight: 600;
+  color: rgb(255 255 255 / .6);
+  padding: var(--sp-5) var(--sp-4) var(--sp-2);
+}
+.sb-sidenav.sb-sidenav-dark .sb-sidenav-menu .nav .nav-link {
+  color: rgb(255 255 255 / .8); font-weight: 500; font-size: var(--fs-small);
+  padding: .7rem var(--sp-4); border-left: 3px solid transparent; min-height: 44px;
+}
+.sb-sidenav.sb-sidenav-dark .sb-sidenav-menu .nav .nav-link .sb-nav-link-icon { color: rgb(255 255 255 / .7); font-size: 20px; margin-right: var(--sp-3); }
+.sb-sidenav.sb-sidenav-dark .sb-sidenav-menu .nav .nav-link:hover { color: var(--pk-surface); background: rgb(255 255 255 / .06); }
+.sb-sidenav.sb-sidenav-dark .sb-sidenav-menu .nav .nav-link.active {
+  color: var(--pk-surface); background: rgb(255 255 255 / .1); border-left-color: var(--pk-sky);
+}
+.sb-sidenav.sb-sidenav-dark .sb-sidenav-menu .nav .nav-link.active .sb-nav-link-icon { color: var(--pk-surface); }
+.sb-sidenav .pk-badge--sky { margin-left: auto; font-size: var(--fs-micro); padding: 0 8px; }
+
+/* ── Konten ── */
+.pk-konten { padding: var(--sp-6) var(--sp-6) var(--sp-7); max-width: 1440px; }
+.pk-judul-hal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+.pk-judul-hal h1 { margin: 0; }
+.pk-judul-hal p { margin: var(--sp-1) 0 0; color: var(--pk-muted); font-size: var(--fs-small); }
+.pk-kembali { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-small); font-weight: 600; text-decoration: none; margin-bottom: var(--sp-2); }
+
+/* ── Tabel admin ── */
+.pk-tabel { margin: 0; --bs-table-bg: var(--pk-surface); --bs-table-hover-bg: var(--pk-paper); --bs-table-color: var(--pk-ink); --bs-table-border-color: var(--pk-line); }
+.pk-tabel thead th {
+  font-size: var(--fs-small); font-weight: 600; color: var(--pk-muted);
+  background: var(--pk-surface); border-bottom: 1px solid var(--pk-line);
+  padding: var(--sp-3) var(--sp-4); white-space: nowrap; vertical-align: bottom;
+}
+.pk-tabel tbody td { height: 52px; padding: var(--sp-2) var(--sp-4); vertical-align: middle; font-size: var(--fs-small); }
+.pk-tabel tbody tr:last-child td { border-bottom: 0; }
+.pk-tabel .angka, .pk-tabel .waktu { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pk-tabel .aksi { text-align: right; white-space: nowrap; width: 1%; }
+.pk-tabel .nama { font-weight: 600; color: var(--pk-ink); }
+.pk-tabel .nama small { display: block; font-weight: 500; color: var(--pk-muted); }
+.pk-tabel a.nama { text-decoration: none; }
+.pk-tabel a.nama:hover { text-decoration: underline; }
+.pk-tabel .kol-pita { width: 26%; min-width: 160px; }
+.pk-tabel tr.is-baru td { animation: pk-baris-baru 1.5s ease-out; }
+@keyframes pk-baris-baru { from { background: rgb(156 213 255 / .4); } to { background: transparent; } }
+.pk-tabel-wadah { overflow-x: auto; }
+
+/* Filter di atas tabel, satu baris */
+.pk-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--pk-line); }
+.pk-filter .form-label { font-size: var(--fs-micro); color: var(--pk-muted); }
+.pk-filter .form-control, .pk-filter .form-select { min-width: 9rem; font-size: var(--fs-small); }
+.pk-filter__aksi { display: flex; align-items: center; gap: var(--sp-3); }
+@media (max-width: 575.98px) {
+  .pk-filter { display: grid; grid-template-columns: 1fr 1fr; padding: var(--sp-4); }
+  .pk-filter > div { min-width: 0; }
+  .pk-filter .form-control, .pk-filter .form-select { min-width: 0; width: 100%; }
+  .pk-filter__aksi { grid-column: 1 / -1; }
+  .pk-tab { padding: 0 var(--sp-3); }
+}
+.pk-paginasi { padding: var(--sp-3) var(--sp-5); border-top: 1px solid var(--pk-line); }
+.pk-paginasi nav > div:first-child { display: none !important; }
+
+/* Tab (pengajuan izin) */
+.pk-tab {
+  display: flex; gap: var(--sp-1); padding: 0 var(--sp-5);
+  box-shadow: inset 0 -1px 0 var(--pk-line);
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+.pk-tab::-webkit-scrollbar { display: none; }
+.pk-tab a {
+  padding: var(--sp-3) var(--sp-3); font-weight: 600; font-size: var(--fs-small); color: var(--pk-muted);
+  text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap;
+  display: inline-flex; gap: var(--sp-2); align-items: center;
+}
+.pk-tab a[aria-current="page"] { color: var(--pk-deep); border-bottom-color: var(--pk-deep); }
+
+/* ── Dashboard ── */
+.pk-komposisi__bar { display: flex; height: 12px; border-radius: var(--r-ribbon); overflow: hidden; background: var(--pk-track); }
+.pk-komposisi__bar > span { display: block; height: 100%; }
+.pk-komposisi__bar .k-tepat { background: var(--pk-deep); }
+.pk-komposisi__bar .k-telat { background: var(--pk-warn); }
+.pk-komposisi__bar .k-izin { background: repeating-linear-gradient(45deg, var(--pk-steel) 0 2px, var(--pk-leave-tint) 2px 8px); }
+.pk-komposisi__bar .k-belum { background: var(--pk-track); }
+.pk-legenda { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: var(--sp-3) 0 0; padding: 0; list-style: none; font-size: var(--fs-small); color: var(--pk-muted); }
+.pk-legenda li { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.pk-legenda b { color: var(--pk-ink); font-weight: 600; font-variant-numeric: tabular-nums; font-size: var(--fs-body); }
+.pk-legenda i.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.sw.k-tepat { background: var(--pk-deep); }
+.sw.k-telat { background: var(--pk-warn); }
+.sw.k-izin { background: repeating-linear-gradient(45deg, var(--pk-steel) 0 2px, var(--pk-leave-tint) 2px 4px); outline: 1px solid var(--pk-steel); }
+.sw.k-belum { background: var(--pk-track); outline: 1px solid var(--pk-line); }
+
+.pk-dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+@media (min-width: 1200px) { .pk-dash { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); } }
+.pk-menunggu { list-style: none; margin: 0; padding: 0; }
+.pk-menunggu li { padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--pk-line); }
+.pk-menunggu li:last-child { border-bottom: 0; }
+.pk-menunggu__nama { font-weight: 600; font-size: var(--fs-small); }
+.pk-menunggu__ket { color: var(--pk-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.pk-menunggu__aksi { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
+.pk-grafik { position: relative; height: 260px; }
+
+/* Detail (dl) */
+.pk-dl { display: grid; grid-template-columns: 10rem 1fr; gap: var(--sp-2) var(--sp-4); margin: 0; font-size: var(--fs-small); }
+.pk-dl dt { color: var(--pk-muted); font-weight: 500; }
+.pk-dl dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.pk-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+@media (min-width: 1200px) { .pk-grid-2 { grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); } }
+
+.pk-form-admin { max-width: 44rem; }
+.pk-lampiran { max-width: 100%; max-height: 420px; border: 1px solid var(--pk-line); border-radius: var(--r-control); }
+
+/* Toast admin pojok kanan atas, di bawah topnav */
+.pk-toast-wadah { top: calc(60px + var(--sp-4)); }
+
+@media (max-width: 991.98px) {
+  .pk-konten { padding: var(--sp-5) var(--sp-4) var(--sp-6); }
+  .pk-menu-toggle { margin-left: var(--sp-2); }
+}
+.pk-teks-warn { color: var(--pk-warn); }
+.pk-teks-bad { color: var(--pk-bad); }
+.pk-tabel tfoot td { font-size: var(--fs-small); padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--pk-line); background: var(--pk-paper); }

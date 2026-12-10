@@ -1,0 +1,18 @@
+// Panel admin: Bootstrap 5.3 + tata letak SB Admin (startbootstrap-sb-admin, Bootstrap 5).
+// Tampilan di-reskin di resources/css/admin-theme.css. Plugin simple-datatables sengaja tidak dimuat.
+
+$sb: "../../node_modules/startbootstrap-sb-admin/src/scss";
+
+@import "../../node_modules/startbootstrap-sb-admin/src/scss/variables";
+
+// Topnav Presensiku 60 px (default SB Admin 56 px, tanpa !default jadi ditimpa sesudah import).
+$topnav-base-height: 60px;
+@import "../../node_modules/bootstrap/scss/bootstrap";
+
+@import "../../node_modules/startbootstrap-sb-admin/src/scss/global";
+@import "../../node_modules/startbootstrap-sb-admin/src/scss/layout/dashboard-default";
+@import "../../node_modules/startbootstrap-sb-admin/src/scss/layout/dashboard-fixed";
+@import "../../node_modules/startbootstrap-sb-admin/src/scss/navigation/nav";
+@import "../../node_modules/startbootstrap-sb-admin/src/scss/navigation/topnav";
+@import "../../node_modules/startbootstrap-sb-admin/src/scss/navigation/sidenav/sidenav";
+@import "../../node_modules/startbootstrap-sb-admin/src/scss/navigation/sidenav/sidenav-dark";

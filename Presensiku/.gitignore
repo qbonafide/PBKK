@@ -1,0 +1,37 @@
+# ── Aplikasi Laravel (presensiku/) ──
+/presensiku/.env
+/presensiku/.env.backup
+/presensiku/.env.production
+/presensiku/.phpactor.json
+/presensiku/.phpunit.result.cache
+/presensiku/.phpunit.cache
+/presensiku/auth.json
+/presensiku/node_modules
+/presensiku/vendor
+/presensiku/public/build
+/presensiku/public/fonts-manifest.dev.json
+/presensiku/public/hot
+/presensiku/public/storage
+/presensiku/storage/*.key
+/presensiku/storage/pail
+/presensiku/database/database.sqlite
+/presensiku/_ide_helper.php
+/presensiku/Homestead.json
+/presensiku/Homestead.yaml
+
+# ── Log ──
+*.log
+
+# ── Editor / OS ──
+.idea/
+.vscode/
+.fleet/
+.nova/
+.zed/
+.cursor/
+.codex/
+.DS_Store
+Thumbs.db
+
+# ── Claude ──
+.claude/

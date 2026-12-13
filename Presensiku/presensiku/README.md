@@ -369,8 +369,9 @@ Struktur folder utama:
 | `app/Support/Format.php` | Fungsi format waktu yang dipakai di semua halaman, misalnya `08.02` dan `Kamis, 10 Desember 2026` |
 | `app/View/Components/PitaHari.php` | Komponen timeline jam kerja. |
 | `app/Console/Commands/BuatAdmin.php` | Perintah `php artisan presensiku:buat-admin` untuk membuat akun admin di server |
+| `app/Console/Commands/DataDemo.php` | Perintah `php artisan presensiku:data-demo` untuk mengisi data demo di server dengan password pilihan sendiri |
 | `resources/css` | `tokens.css` (warna dan huruf), `app.css` (halaman karyawan), `admin-theme.css` (tampilan SB Admin) |
-| `tests/Feature` | 90 feature test |
+| `tests/Feature` | 94 feature test |
 
 Berikut penjelasan kodenya.
 
@@ -517,6 +518,470 @@ Log presensi di dashboard mengambil data baru setiap 30 detik lewat `fetch` ke r
 ### 8. Timeline Jam Kerja
 
 Timeline jam kerja dibuat sebagai komponen Blade `<x-pita-hari>` (`app/View/Components/PitaHari.php`). Komponen ini menghitung posisi rentang shift, jam kerja, dan jam sekarang dalam bentuk persen, dengan rentang pukul 06.00 sampai 22.00.
+
+<br>
+<br>
+
+## Penjelasan Setiap File
+
+Bagian ini menjelaskan isi setiap bagian kode secara garis besar: file ini untuk apa, dan fungsi-fungsi penting di dalamnya dipakai untuk apa. Semua path relatif terhadap folder aplikasi.
+
+### 1. Gambaran Alur Request
+
+Contohnya saat karyawan menekan tombol **Check in**:
+
+```
+Browser (form POST /presensi/check-in)
+  → routes/web.php            mencari route yang cocok
+  → Middleware                sudah login? akun aktif? role karyawan? sudah ganti password?
+  → Karyawan\PresensiController@checkIn
+  → PresensiService::checkIn  semua aturan presensi dicek di sini, lalu data disimpan
+  → Model Presensi            menyimpan ke tabel presensi
+  ← redirect ke beranda dengan pesan "Check in tercatat"
+```
+
+Prinsip yang dipakai di seluruh aplikasi:
+- **Controller dibuat tipis.** Tugasnya hanya menerima input, memanggil service, lalu mengembalikan halaman.
+- **Aturan bisnis ada di Service.** Contohnya aturan R-1 sampai R-10 untuk presensi dan I-1 sampai I-7 untuk izin.
+- **Validasi input ada di Form Request.**
+- **Hak akses diatur di dua tempat.** Middleware memisahkan area per role, sedangkan Policy mengecek kepemilikan data.
+
+
+### 2. Routes
+
+#### `routes/web.php`
+Berisi semua alamat (URL) aplikasi, dibagi menjadi empat kelompok:
+
+| Kelompok | Middleware | Isi |
+|---|---|---|
+| Autentikasi | `guest` | Halaman login dan proses login. Logout hanya untuk yang sudah login. |
+| Lampiran izin | `auth`, `aktif` | Unduh lampiran. Hak aksesnya dicek oleh Policy. |
+| Web presensi (`/`) | `auth`, `aktif`, `role:karyawan`, `ganti-password` | Beranda, check in/out, riwayat, izin, profil. |
+| Panel admin (`/admin`) | `auth`, `aktif`, `role:admin` | Dashboard, presensi, izin, karyawan, master data, laporan. |
+
+Master data (departemen, jabatan, shift, hari libur) memakai `Route::resource` supaya route CRUD-nya dibuat otomatis.
+
+#### `routes/console.php`
+Bawaan Laravel dan tidak dipakai oleh fitur aplikasi.
+
+
+### 3. Middleware
+
+Middleware adalah pemeriksaan yang berjalan sebelum request sampai ke controller. Semuanya didaftarkan di `bootstrap/app.php`.
+
+| File | Alias | Fungsi |
+|---|---|---|
+| `EnsureRole.php` | `role:` | Memastikan role pengguna sesuai dengan area yang dibuka. Kalau karyawan membuka halaman admin, ia diarahkan kembali ke berandanya. Selain itu, request ditolak dengan kode 403. |
+| `EnsureAkunAktif.php` | `aktif` | Kalau akun dinonaktifkan admin saat pengguna sedang login, pengguna langsung dikeluarkan. |
+| `EnsurePasswordDiganti.php` | `ganti-password` | Karyawan baru yang masih memakai password awal dipaksa ke halaman profil untuk mengganti password dulu. |
+| `SecurityHeaders.php` | (otomatis di semua halaman) | Menambahkan header keamanan, misalnya anti-sniffing, anti-iframe dari situs lain, dan HSTS di HTTPS. Halaman yang membutuhkan login juga diberi `no-store` supaya tidak disimpan di cache browser. |
+
+
+### 4. Controller
+
+#### 4.1 Autentikasi
+
+**`Auth/LoginController.php`**
+- `create()`: menampilkan halaman login.
+- `store()`: memproses login.
+  - Ada dua pembatasan: 5 kali percobaan per menit untuk tiap kombinasi email dan IP, serta 20 kali per menit untuk tiap IP.
+  - Akun nonaktif ditolak.
+  - Login yang gagal dicatat ke `storage/logs/keamanan.log` supaya bisa dibaca Fail2ban di server.
+  - Login yang berhasil diarahkan sesuai role.
+- `destroy()`: logout, lalu sesi dihapus.
+
+#### 4.2 Web presensi (karyawan)
+
+**`Karyawan/BerandaController.php`**
+- `index()`: menyiapkan isi beranda, yaitu sapaan, kondisi hari ini (apakah sudah check in, sedang libur, sedang cuti, dan seterusnya) dan ringkasan minggu ini.
+
+**`Karyawan/PresensiController.php`**
+- `checkIn()` dan `checkOut()`: memanggil `PresensiService` dengan IP dan user agent pengguna.
+- `balas()`: menyesuaikan bentuk balasan. Form biasa dibalas dengan redirect, sedangkan request lewat `fetch` dibalas dengan JSON.
+
+**`Karyawan/RiwayatController.php`**
+- `index()`: menampilkan riwayat presensi satu bulan beserta ringkasannya (hadir, terlambat, dan seterusnya).
+- `bulanDipilih()`: membaca bulan dari URL. Kalau tidak valid, dipakai bulan ini.
+
+**`Karyawan/IzinController.php`**
+- `index()`: daftar pengajuan milik karyawan dan sisa jatah cuti.
+- `create()`: form pengajuan, ditambah daftar hari libur supaya jumlah hari kerja bisa dihitung langsung di form.
+- `store()`: mengirim pengajuan lewat `IzinService::ajukan`.
+- `batalkan()`: membatalkan pengajuan yang masih menunggu. Kepemilikannya dicek lewat Policy.
+
+**`Karyawan/ProfilController.php`**
+- `show()`: halaman profil.
+- `update()`: mengubah nomor HP. Hanya kolom ini yang boleh diubah karyawan.
+- `password()`: ganti password. Setelah berhasil, sesi di perangkat lain ikut dikeluarkan.
+
+#### 4.3 Lampiran
+
+**`LampiranController.php`**
+- `__invoke()`: mengunduh lampiran izin dari storage privat. Policy `unduhLampiran` memastikan hanya pemiliknya atau admin yang bisa mengunduh.
+
+#### 4.4 Panel admin
+
+**`Admin/DashboardController.php`**
+- `index()`: halaman dashboard yang berisi komposisi kehadiran hari ini, log presensi, pengajuan menunggu, dan grafik 14 hari kerja.
+- `log()`: endpoint JSON yang dipanggil JavaScript setiap 30 detik untuk memperbarui log dan komposisi.
+
+**`Admin/PresensiController.php`**
+- `index()`: daftar presensi dengan filter tanggal, departemen, karyawan, dan status.
+- `show()`: detail satu presensi, termasuk IP, perangkat, dan riwayat koreksi.
+- `koreksi()`: admin mengubah jam masuk atau keluar dengan alasan wajib. Statusnya dihitung ulang.
+- `create()` dan `store()`: menambah presensi manual untuk karyawan yang lupa check in.
+
+**`Admin/IzinController.php`**
+- `index()`: daftar pengajuan dengan tab per status serta filter jenis dan departemen.
+- `show()`: detail pengajuan dan lampiran, ditambah peringatan kalau di tanggal itu sudah ada presensi.
+- `setujui()` dan `tolak()`: memproses pengajuan lewat `IzinService`.
+
+**`Admin/KaryawanController.php`**
+- `index()`: daftar karyawan dengan pencarian dan filter.
+- `create()` dan `store()`: menambah karyawan sekaligus membuat akun login dengan password awal acak. Password awal hanya ditampilkan sekali.
+- `show()`: profil karyawan, sisa cuti, dan ringkasan kehadiran.
+- `edit()` dan `update()`: mengubah data karyawan.
+- `toggleAktif()`: mengaktifkan atau menonaktifkan karyawan. Karyawan tidak pernah dihapus, dan saat dinonaktifkan sesinya ikut dihapus.
+- `resetPassword()`: membuat password awal baru dan mengeluarkan karyawan dari semua sesi.
+- `pilihan()`: daftar departemen, jabatan, dan shift untuk dropdown form.
+- `passwordAwal()`: membuat password acak.
+
+**`Admin/DepartemenController.php`, `JabatanController.php`, `ShiftController.php`, `HariLiburController.php`**
+
+Keempatnya adalah CRUD master data dengan pola yang sama:
+- `index`: daftar data, 20 per halaman.
+- `create` dan `store`: tambah data.
+- `edit` dan `update`: ubah data.
+- `destroy`: hapus data.
+  - Departemen, jabatan, dan shift tidak bisa dihapus kalau masih dipakai karyawan. Admin mendapat pesan yang menjelaskan alasannya.
+  - Hari libur bisa difilter per tahun di `index`, dan setiap perubahannya langsung memengaruhi perhitungan hari kerja.
+
+**`Admin/LaporanController.php`**
+- `index()`: tabel rekap bulanan.
+- `pdf()`, `csv()`, `cetak()`: rekap yang sama dalam bentuk PDF, CSV, atau halaman cetak.
+- `data()`: mengambil filter (bulan, departemen) dan rekap dari `RekapService`. Dipakai bersama oleh keempat format supaya angkanya selalu sama.
+- `namaBerkas()`: membuat nama file unduhan.
+- `selCsv()`: menetralkan isi sel yang diawali `=`, `+`, `-`, atau `@` supaya tidak dijalankan sebagai rumus di Excel.
+
+
+### 5. Form Request (Validasi)
+
+Setiap aksi tulis punya satu Form Request di `app/Http/Requests/`. Isinya `rules()` (aturan validasi) dan `messages()` (pesan error berbahasa Indonesia).
+
+| File | Dipakai untuk | Yang divalidasi |
+|---|---|---|
+| `LoginRequest` | Login | Email dan password wajib diisi |
+| `StoreIzinRequest` | Ajukan izin | Jenis, tanggal (selesai ≥ mulai, maksimal 14 hari), alasan 10–500 karakter, lampiran jpg/png/pdf maksimal 2 MB |
+| `SetujuiIzinRequest` | Setujui izin | Catatan opsional dan konfirmasi |
+| `TolakIzinRequest` | Tolak izin | Catatan wajib |
+| `KoreksiPresensiRequest` | Koreksi presensi | Jam masuk, jam keluar (setelah jam masuk), alasan wajib minimal 5 karakter |
+| `StorePresensiManualRequest` | Presensi manual | Karyawan, tanggal (tidak di masa depan), jam, alasan |
+| `KaryawanRequest` | Tambah/ubah karyawan | NIP dan email unik, relasi departemen/jabatan/shift harus ada, jatah cuti |
+| `DepartemenRequest` | Departemen | Kode unik (otomatis diubah ke huruf besar), nama |
+| `JabatanRequest` | Jabatan | Nama unik |
+| `ShiftRequest` | Shift | Nama unik, jam pulang setelah jam masuk, toleransi 0–120 menit |
+| `HariLiburRequest` | Hari libur | Tanggal unik, keterangan |
+| `UpdateProfilRequest` | Profil | Format nomor HP |
+| `UpdatePasswordRequest` | Ganti password | Password lama benar, password baru minimal 8 karakter berisi huruf dan angka, berbeda dari yang lama, dan dikonfirmasi |
+
+Aturan yang butuh data dari database, seperti tumpang tindih tanggal dan sisa cuti, tidak dicek di sini melainkan di Service.
+
+
+### 6. Service (Aturan Bisnis)
+
+Ini bagian paling penting. Semua aturan dari PRD ada di folder `app/Services/`.
+
+#### `KalenderKerja.php`
+Satu-satunya tempat yang menentukan apakah sebuah tanggal termasuk hari kerja (Senin–Jumat, bukan hari libur). Logika ini tidak ditulis ulang di tempat lain.
+- `adalahHariKerja()`: hari kerja atau bukan.
+- `keteranganLibur()`: alasan sebuah tanggal libur ("Sabtu", "Natal", dan seterusnya), atau `null` kalau hari kerja.
+- `hariKerjaAntara()` dan `jumlahHariKerja()`: daftar atau jumlah hari kerja dalam suatu rentang. Dipakai untuk menghitung jumlah hari cuti.
+- `hariKerjaTerakhir()`: N hari kerja terakhir, untuk grafik dashboard.
+- `lupakan()`: menghapus cache hari libur. Dipanggil otomatis saat tabel hari libur berubah.
+
+#### `PresensiService.php`
+Semua aturan check in dan check out (R-1 sampai R-10).
+- `kondisiHariIni()`: merangkum keadaan karyawan hari ini (belum masuk, sudah masuk, selesai, libur, cuti, terlalu pagi) untuk menentukan tombol di beranda.
+- `checkIn()`:
+  - Memeriksa hari libur, izin yang sudah disetujui, dan jendela waktu (dibuka 2 jam sebelum shift).
+  - Menghitung status terlambat.
+  - Menyimpan dengan transaksi dan `lockForUpdate` supaya tidak terjadi presensi ganda.
+- `checkOut()`: mencatat jam keluar dan status pulang cepat.
+- `koreksi()`: dipakai admin untuk mengubah jam presensi. Statusnya dihitung ulang, lalu siapa yang mengoreksi, kapan, dan alasannya dicatat.
+- `tambahManual()`: presensi manual oleh admin.
+- `hitungStatusMasuk()` dan `hitungStatusKeluar()`: rumus tepat waktu atau terlambat, dan normal atau pulang cepat.
+- `statusHarian()`: menentukan status satu hari (tepat waktu, terlambat, alpa, cuti, tidak check out, dan seterusnya). Status alpa dihitung di sini, tidak disimpan di database.
+- `izinDisetujuiPada()`: mencari izin yang disetujui pada suatu tanggal.
+
+#### `KondisiHariIni.php`
+Objek hasil `kondisiHariIni()`.
+- `tahap()`: tahap hari ini.
+- `bisaCheckIn()` dan `bisaCheckOut()`: apakah tombol aktif.
+- `keterangan()`: teks di bawah tombol, misalnya "Masuk 08.02, terlambat 2 menit".
+
+#### `IzinService.php`
+Semua aturan pengajuan izin (I-1 sampai I-7).
+- `ajukan()`:
+  - Mengecek batas tanggal, jumlah hari kerja, dan lampiran untuk sakit lebih dari 1 hari.
+  - Di dalam transaksi, mengecek tumpang tindih dengan pengajuan lain dan sisa jatah cuti.
+  - Menyimpan lampiran di storage privat.
+- `batalkan()`: pembatalan oleh karyawan, hanya kalau statusnya masih menunggu.
+- `setujui()`: persetujuan oleh admin. Kalau di tanggal itu sudah ada presensi, admin diminta konfirmasi dulu.
+- `tolak()`: penolakan dengan catatan.
+- `cutiTerpakai()`, `sisaCuti()`, `cutiTersedia()`: menghitung jatah cuti tahunan.
+- `presensiDalamRentang()`: jumlah presensi di rentang pengajuan, untuk peringatan I-7.
+
+#### `RekapService.php`
+Mengolah data untuk tampilan dan laporan.
+- `harian()`: daftar hari beserta statusnya untuk seorang karyawan. Dipakai di riwayat dan beranda.
+- `komposisiHariIni()`: jumlah karyawan tepat waktu, terlambat, izin/sakit/cuti, dan belum hadir untuk bar di dashboard.
+- `logHariIni()`: daftar presensi hari ini untuk log di dashboard.
+- `tingkatKehadiran()`: persentase kehadiran 14 hari kerja terakhir untuk grafik.
+- `rekapBulanan()`: rekap per karyawan untuk laporan.
+- `ringkasHarian()`: menjumlahkan status dari sekumpulan hari.
+
+#### `HariKaryawan.php`
+Objek sederhana yang mewakili satu hari milik seorang karyawan: tanggal, libur atau tidak, presensi, izin, dan status. Dihasilkan oleh `RekapService::harian()`.
+
+
+### 7. Model
+
+Model mewakili tabel database. Karena nama tabelnya berbahasa Indonesia, setiap model menulis `$table` secara eksplisit. Setiap model juga memakai `$fillable` supaya hanya kolom tertentu yang bisa diisi.
+
+| Model | Tabel | Relasi dan fungsi penting |
+|---|---|---|
+| `User` | `users` | `karyawan()` (punya satu profil karyawan), `isAdmin()`, `isKaryawan()`, `inisial()` untuk avatar, `keluarkanSesi()` untuk menghapus semua sesi login pengguna |
+| `Karyawan` | `karyawan` | `user()`, `departemen()`, `jabatan()`, `shift()`, `presensi()`, `pengajuanIzin()`; `scopeAktif()` untuk mengambil karyawan aktif saja; `nama` diambil dari akun |
+| `Presensi` | `presensi` | `karyawan()`, `korektor()` (admin yang mengoreksi); `tidakCheckout()`, `durasiMenit()` |
+| `PengajuanIzin` | `pengajuan_izin` | `karyawan()`, `peninjau()`; scope `aktif()` (menunggu atau disetujui), `disetujui()`, `beririsan()` (rentang tanggal yang bertabrakan); `mencakup()` |
+| `Shift` | `shift` | `karyawan()`; `masukPada()` dan `pulangPada()` menghasilkan jam masuk dan pulang pada tanggal tertentu |
+| `Departemen` | `departemen` | `karyawan()` |
+| `Jabatan` | `jabatan` | `karyawan()` |
+| `HariLibur` | `hari_libur` | Tanggal libur dan keterangannya |
+
+`casts()` di setiap model mengubah kolom menjadi tipe yang sesuai, misalnya tanggal menjadi Carbon dan status menjadi Enum.
+
+
+### 8. Enum
+
+Folder `app/Enums/` berisi nilai-nilai status yang tetap. Di database nilainya disimpan sebagai string, sedangkan di kode dipakai sebagai Enum supaya tidak salah ketik.
+
+| Enum | Nilai | Fungsi tambahan |
+|---|---|---|
+| `Role` | admin, karyawan | `label()` |
+| `JenisIzin` | izin, sakit, cuti | `label()` |
+| `StatusIzin` | menunggu, disetujui, ditolak, dibatalkan | `label()`, `final()` (sudah tidak bisa diubah), `tone()` (warna badge) |
+| `StatusMasuk` | tepat_waktu, terlambat | `label()` |
+| `StatusKeluar` | normal, pulang_cepat | `label()` |
+| `StatusHarian` | tepat waktu, terlambat, pulang cepat, tidak check out, sedang bekerja, izin, sakit, cuti, alpa, belum hadir, libur | `label()`, `tone()`. Ini status hasil perhitungan, bukan kolom database. |
+
+
+### 9. Policy
+
+Policy memastikan pengguna hanya bisa mengakses data yang memang haknya.
+
+**`PresensiPolicy.php`**
+- `view()`: presensi hanya bisa dilihat pemiliknya atau admin.
+- `koreksi()`: hanya admin yang bisa mengoreksi.
+
+**`PengajuanIzinPolicy.php`**
+- `view()` dan `unduhLampiran()`: hanya pemilik pengajuan atau admin.
+- `batalkan()`: hanya pemilik.
+- `tinjau()`: hanya admin.
+
+
+### 10. Support dan View Component
+
+#### `app/Support/Format.php`
+Semua format waktu dan tanggal di aplikasi lewat file ini, supaya tampilannya seragam:
+- `jam()`, `jamShift()`, `rentangJam()`: menghasilkan format seperti `08.02` atau `08.00–17.00`.
+- `tanggal()`, `tanggalTanpaHari()`, `tanggalPendek()`, `hariPendek()`, `bulan()`, `rentangTanggal()`: menghasilkan format seperti "Kamis, 10 Desember 2026" atau "10–12 Des".
+- `durasi()`: menghasilkan format seperti "9 jam 9 menit".
+- `waktuLengkap()`: tanggal sekaligus jam.
+
+#### `app/View/Components/PitaHari.php`
+Komponen *timeline* jam kerja (bar horizontal dari jam 06.00 sampai 22.00).
+- Konstruktornya menghitung posisi dalam persen di PHP:
+  - jendela shift,
+  - bar jam kerja,
+  - celah terlambat,
+  - garis "sekarang" untuk hari ini,
+  - arsiran untuk izin.
+- `susunLabel()`: membuat teks untuk pembaca layar, misalnya "Masuk 08.12, terlambat 7 menit".
+
+Tampilannya ada di `resources/views/components/pita-hari.blade.php`.
+
+
+### 11. Perintah Artisan
+
+| Perintah | File | Fungsi |
+|---|---|---|
+| `php artisan presensiku:buat-admin` | `Console/Commands/BuatAdmin.php` | Membuat akun admin di server. Password diketik sendiri dan harus kuat (minimal 12 karakter, huruf besar, huruf kecil, angka). |
+| `php artisan presensiku:data-demo` | `Console/Commands/DataDemo.php` | Mengisi data demo di server memakai admin yang sudah ada. Password akun karyawan demo diketik sendiri, jadi bukan `password`. |
+
+
+### 12. Konfigurasi Aplikasi
+
+#### `bootstrap/app.php`
+- Mendaftarkan alias middleware (`role`, `aktif`, `ganti-password`) dan memasang `SecurityHeaders` di semua halaman web.
+- Mengatur ke mana pengguna diarahkan: tamu ke halaman login, pengguna yang sudah login ke halaman sesuai role.
+
+#### `app/Providers/AppServiceProvider.php`
+- Mengatur bahasa tanggal ke Bahasa Indonesia.
+- Memakai pagination Bootstrap 5.
+- Mendaftarkan folder `views/layouts` sebagai komponen, sehingga layout bisa dipakai sebagai `<x-layout::karyawan>`, `<x-layout::admin>`, dan `<x-layout::auth>`.
+- Menghapus cache hari libur di `KalenderKerja` setiap kali data hari libur berubah.
+
+#### `config/logging.php`
+Menambahkan channel `keamanan` yang menulis ke `storage/logs/keamanan.log`. Channel ini mencatat login gagal untuk Fail2ban.
+
+
+### 13. Database
+
+#### Migration (`database/migrations/`)
+| File | Isi |
+|---|---|
+| `create_users_table` | Tabel akun: email, password, role, status aktif, wajib ganti password. Juga tabel sesi dan reset password bawaan Laravel. |
+| `create_cache_table`, `create_jobs_table` | Bawaan Laravel (cache, rate limiter, queue). |
+| `create_departemen_table` | Kode unik dan nama. |
+| `create_jabatan_table` | Nama jabatan. |
+| `create_shift_table` | Jam masuk, jam pulang, toleransi menit. |
+| `create_karyawan_table` | Profil karyawan, terhubung ke users, departemen, jabatan, shift. Master data tidak bisa dihapus selama masih dipakai (`restrictOnDelete`). |
+| `create_hari_libur_table` | Tanggal libur (unik) dan keterangan. |
+| `create_presensi_table` | Jam masuk/keluar, status, IP, user agent, data koreksi. Unik per karyawan per tanggal. |
+| `create_pengajuan_izin_table` | Jenis, tanggal, jumlah hari kerja, alasan, lampiran, status, catatan dan peninjau. |
+
+#### Seeder (`database/seeders/DatabaseSeeder.php`)
+Membuat data demo:
+- 1 admin
+- 3 departemen, 4 jabatan, 2 shift
+- hari libur
+- 12 karyawan
+- presensi 30 hari kerja terakhir
+- contoh pengajuan untuk setiap status
+
+Hasilnya selalu sama karena memakai seed acak yang tetap. Seeder ini menolak jalan di server produksi; untuk server dipakai `presensiku:data-demo`.
+
+#### Factory (`database/factories/`)
+Pembuat data palsu untuk tes, satu per model: `UserFactory`, `KaryawanFactory`, `PresensiFactory`, dan seterusnya.
+
+
+### 14. Tampilan (Blade)
+
+#### Layout (`resources/views/layouts/`)
+| File | Fungsi |
+|---|---|
+| `kepala.blade.php` | Bagian `<head>` yang dipakai bersama (meta, judul, favicon, token CSRF). |
+| `karyawan.blade.php` | Kerangka web presensi: header, navigasi bawah di HP atau atas di desktop, area konten. |
+| `admin.blade.php` | Kerangka panel admin (SB Admin): topnav, sidebar menu, area konten. |
+| `auth.blade.php` | Kerangka halaman login. |
+
+#### Halaman karyawan (`resources/views/karyawan/`)
+- `beranda.blade.php`: jam besar, tombol check in/out, kartu hari ini, ringkasan minggu ini.
+- `riwayat.blade.php`: riwayat per bulan beserta timeline jam kerja.
+- `izin/index.blade.php` dan `izin/create.blade.php`: daftar pengajuan dan form pengajuan.
+- `profil.blade.php`: data diri, ubah nomor HP, ganti password.
+
+#### Halaman admin (`resources/views/admin/`)
+- `dashboard.blade.php`: komposisi, log presensi, pengajuan menunggu, grafik.
+- `partials/komposisi.blade.php` dan `partials/log-presensi.blade.php`: potongan halaman yang juga dikirim lewat JSON saat polling.
+- `presensi/`: daftar, detail dan koreksi, tambah manual.
+- `izin/`: daftar per tab dan halaman tinjau.
+- `karyawan/`: daftar, form, detail.
+- `master/{departemen,jabatan,shift,hari-libur}/`: daftar dan form tiap master data.
+- `laporan/`: `index` (halaman rekap), `tabel` (tabel rekap yang dipakai bersama), `pdf` (template PDF), `cetak` (versi cetak).
+
+#### Komponen (`resources/views/components/`)
+| Komponen | Fungsi |
+|---|---|
+| `<x-badge-status>` | Label status berwarna yang selalu disertai teks. |
+| `<x-pita-hari>` | Timeline jam kerja. |
+| `<x-slot-waktu>` | Kotak jam masuk atau jam pulang di beranda. |
+| `<x-empty-state>` | Tampilan saat daftar kosong. |
+| `<x-field-error>` | Pesan error di bawah field form. |
+| `<x-ringkasan-error>` | Ringkasan error di atas form. |
+| `<x-toast>` | Notifikasi berhasil atau gagal setelah aksi. |
+
+#### Halaman error (`resources/views/errors/`)
+Halaman 403, 404, 419 (sesi habis), 429 (terlalu banyak percobaan), 500, dan 503 dalam Bahasa Indonesia, memakai `layout.blade.php` yang sama.
+
+#### Login (`resources/views/auth/login.blade.php`)
+Form email dan password, dengan tombol untuk menampilkan password.
+
+
+### 15. CSS dan JavaScript
+
+#### CSS (`resources/css/`)
+| File | Fungsi |
+|---|---|
+| `tokens.css` | Semua warna, font, dan ukuran sebagai variabel CSS. Ini satu-satunya tempat kode warna hex ditulis. |
+| `komponen.css` | Gaya komponen yang dipakai bersama (badge, timeline, toast, empty state). |
+| `app.css` | Gaya web presensi karyawan, mobile-first. |
+| `admin-theme.css` | Penyesuaian tampilan SB Admin dengan warna dan gaya Presensiku. |
+| `laporan-cetak.css` | Gaya PDF dan versi cetak. Nilai warnanya disalin dari `tokens.css` karena DomPDF tidak mendukung variabel CSS. |
+
+`resources/scss/admin.scss` meng-compile ulang SCSS SB Admin dengan Bootstrap 5.3 dan mengatur tinggi topnav.
+
+#### JavaScript (`resources/js/`)
+**`bersama.js`**: fungsi yang dipakai di kedua area:
+- `kunciSubmit()`: menonaktifkan tombol saat form dikirim supaya tidak terkirim dua kali.
+- `konfirmasiAksi()`: konfirmasi sebelum aksi penting.
+- `toast()`: menutup notifikasi otomatis.
+- `fokusError()`: memindahkan fokus ke field yang error.
+- `tampilSandi()`: tombol tampilkan atau sembunyikan password.
+
+**`app.js`** (web presensi):
+- `jamBerjalan()`: jam besar di beranda. Jam ini hanya untuk tampilan, karena waktu yang disimpan tetap dari server.
+- `hitunganIzin()`: menghitung jumlah hari kerja secara langsung saat karyawan memilih tanggal di form izin.
+
+**`admin.js`** (panel admin):
+- `sidenav()`: buka-tutup sidebar di HP.
+- `tooltip()`: mengaktifkan tooltip Bootstrap.
+- `grafik()`: grafik tingkat kehadiran dengan Chart.js.
+- `pollingLog()`: mengambil log presensi terbaru setiap 30 detik dan menyorot baris yang baru.
+- `formTinjau()`: mengatur form setujui/tolak, misalnya catatan wajib saat menolak.
+
+
+### 16. Bahasa
+
+Folder `lang/id/` berisi terjemahan Bahasa Indonesia untuk pesan validasi (`validation.php`), login (`auth.php`), pagination, dan password. `lang/id.json` berisi terjemahan teks lain yang dipakai di aplikasi.
+
+
+### 17. Tes
+
+Semua tes ada di `tests/Feature/` dan dijalankan dengan `php artisan test`. Totalnya 94 tes. Jam diatur dengan `travelTo()` supaya hasil tes tidak bergantung pada jam saat tes dijalankan.
+
+| File | Yang diuji |
+|---|---|
+| `AksesRoleTest` | Login, pengalihan per role, akun nonaktif, batas percobaan login, karyawan tidak bisa membuka admin, policy, ganti password. |
+| `CheckInTest` | Semua aturan check in: tepat waktu, terlambat, jam klien diabaikan, jendela waktu, ganda, libur, cuti, IP. |
+| `CheckOutTest` | Check out normal, pulang cepat, tanpa check in, ganda, tidak check out. |
+| `PengajuanIzinTest` | Validasi form, batas tanggal, tumpang tindih, jatah cuti, lampiran, pembatalan. |
+| `PersetujuanIzinTest` | Setujui, tolak (catatan wajib), status final, konfirmasi bila sudah ada presensi. |
+| `MasterDataTest` | CRUD master data, master yang dipakai tidak bisa dihapus, tambah karyawan, koreksi, presensi manual. |
+| `RekapTest` | Kalender kerja, rekap bulanan, dashboard, polling, ekspor PDF/CSV, riwayat. |
+| `KeamananTest` | Header keamanan, login per IP, sesi dihapus saat reset password, CSV aman, pencatatan login gagal. |
+| `DataDemoTest` | Perintah data demo untuk server. |
+
+`tests/TestCase.php` berisi fungsi bantu untuk tes, misalnya membuat admin, membuat karyawan, dan mengatur tanggal ke hari kerja tertentu.
+
+
+### 18. Deploy
+
+| File | Fungsi |
+|---|---|
+| `deploy/buat-paket.sh` | Dijalankan di laptop. Membuild aset dengan Vite, lalu membungkus kode menjadi `presensiku.tar.gz` (tanpa `.env`, `vendor`, `node_modules`, dan tes). |
+| `deploy/setup-server.sh` | Dijalankan di server Ubuntu. Isinya: |
+
+Yang dikerjakan `setup-server.sh`:
+- memasang Nginx, PHP 8.4, MySQL, dan Composer
+- membuat database dan user MySQL khusus aplikasi
+- membuat `.env` produksi
+- menjalankan migrate
+- mengatur Nginx beserta batas request per IP
+- menyalakan firewall UFW
+- memasang Fail2ban untuk SSH, login aplikasi, dan batas request;
+- memasang HTTPS dari Let's Encrypt.
 
 <br>
 <br>

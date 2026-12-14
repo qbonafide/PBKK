@@ -16,6 +16,10 @@ Final Project PBKK: Membuat aplikasi Presensiku: Sistem Presensi Karyawan Berbas
 Link aplikasi:
 [https://presensiku.eastasia.cloudapp.azure.com/](https://presensiku.eastasia.cloudapp.azure.com/)
 
+Link Youtube: [https://youtu.be/jm-gQ7EomQg](https://youtu.be/jm-gQ7EomQg)
+
+[![Video Demo](https://img.youtube.com/vi/jm-gQ7EomQg/hqdefault.jpg)](https://youtu.be/jm-gQ7EomQg)
+
 PRD aplikasi:
 [PRD Presensiku](../PRD%20Presensiku.pdf)
 
